@@ -1,0 +1,2 @@
+# Mencegah Apache menampilkan daftar isi folder secara publik
+Options -Indexes
