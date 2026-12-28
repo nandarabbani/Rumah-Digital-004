@@ -25,10 +25,10 @@ date_default_timezone_set('Asia/Jakarta');
 // KONFIGURASI DATABASE MYSQL (DEFAULT XAMPP)
 // Jika MySQL Anda menggunakan password atau port khusus, ubah konstanta di bawah.
 // ============================================================================
-define('DB_HOST', 'sql304.infinityfree.com');
+define('DB_HOST', 'localhost');
 define('DB_NAME', 'if0_43750977_kartar_db');
-define('DB_USER', 'if0_43750977');
-define('DB_PASS', 'WPFyDCGkYKAu');
+define('DB_USER', 'root');
+define('DB_PASS', '');
 
 // Nama aplikasi dan batas maksimal ukuran upload (5 MB)
 define('APP_NAME', 'Rumah Digital 004');
