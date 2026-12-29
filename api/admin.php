@@ -36,6 +36,9 @@ if (!$pdo->query("SHOW COLUMNS FROM dana LIKE 'bukti_path'")->fetch()) {
 if (!$pdo->query("SHOW COLUMNS FROM pengumuman LIKE 'status'")->fetch()) {
     $pdo->exec("ALTER TABLE pengumuman ADD COLUMN status ENUM('Aktif', 'Ditunda', 'Selesai') NOT NULL DEFAULT 'Aktif' AFTER isi");
 }
+if (!$pdo->query("SHOW COLUMNS FROM pembayaran LIKE 'nominal_awal'")->fetch()) {
+    $pdo->exec("ALTER TABLE pembayaran ADD COLUMN nominal_awal BIGINT UNSIGNED NULL, ADD COLUMN catatan_sesuai VARCHAR(255) NULL");
+}
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = (string)($_GET['action'] ?? '');
 
@@ -258,6 +261,18 @@ if ($action === 'proses_pembayaran') {
         json_out(['ok' => true, 'message' => 'Pembayaran ditolak.']);
     }
 
+    $nominalBaru = 0;
+    $catatan = '';
+    if ($aksi === 'sesuaikan') {
+        $nominalBaru = (int)($d['nominal'] ?? 0);
+        $catatan = clean_text($d['catatan'] ?? '', 255);
+        if ($nominalBaru <= 0 || $catatan === '') {
+            json_out(['ok' => false, 'message' => 'Isi nominal yang masuk dan alasannya.'], 422);
+        }
+    } elseif ($aksi !== 'konfirmasi') {
+        json_out(['ok' => false, 'message' => 'Aksi tidak dikenal.'], 422);
+    }
+
     // Gunakan transaksi database agar update pembayaran dan buku kas selalu konsisten
     $pdo->beginTransaction();
     try {
@@ -265,6 +280,13 @@ if ($action === 'proses_pembayaran') {
             "UPDATE pembayaran SET status = 'dikonfirmasi', alasan_tolak = NULL, diproses_oleh = ?, diproses_pada = NOW() WHERE id = ?"
         );
         $upd->execute([(int)$admin['id'], $id]);
+
+        // Nominal dikoreksi sesuai mutasi rekening, angka awal tetap disimpan
+        if ($aksi === 'sesuaikan') {
+            $pdo->prepare('UPDATE pembayaran SET nominal_awal = nominal, nominal = ?, catatan_sesuai = ? WHERE id = ?')
+                ->execute([$nominalBaru, $catatan, $id]);
+            $pay['nominal'] = $nominalBaru;
+        }
 
         $targetId = null;
         $tujuan = 'Dana Sosial';

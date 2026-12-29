@@ -443,6 +443,13 @@
 
     switch (action) {
       case 'proses_pembayaran':
+        if (b.aksi === 'sesuaikan') {
+          return {
+            title: 'Sesuaikan Nominal',
+            message: 'Pembayaran akan diterima sebesar ' + formatRupiah(b.nominal) + '. Sudah cocok dengan mutasi rekening?',
+            confirmLabel: 'Ya, simpan',
+          };
+        }
         if (b.aksi === 'tolak') {
           return {
             title: 'Tolak Pembayaran',
@@ -1057,6 +1064,7 @@
             if (canEdit) {
               aksiHtml = p.status === 'menunggu'
                 ? '<td><button class="btn sm" type="button" data-pay-ok="' + p.id + '">Terima</button>' +
+                  '<button class="btn sm alt" type="button" data-pay-fix="' + idx + '">Sesuaikan</button>' +
                   '<button class="btn sm d" type="button" data-pay-no="' + idx + '">Tolak</button></td>'
                 : '<td>-</td>';
             }
@@ -1065,7 +1073,8 @@
               '<td>' + esc(p.dibuat_pada) + '</td>' +
               '<td>' + esc(jenisText) + '</td>' +
               '<td>' + esc(p.nama_pengirim) + (p.doa ? '<div class="muted">"' + esc(p.doa) + '"</div>' : '') + '</td>' +
-              '<td>' + formatRupiah(p.nominal) + '</td>' +
+              '<td>' + formatRupiah(p.nominal) +
+              (p.nominal_awal ? '<br><small class="muted">Diinput ' + formatRupiah(p.nominal_awal) + '. ' + esc(p.catatan_sesuai) + '</small>' : '') + '</td>' +
               '<td>' + payMethodBadgeHtml(metode) + '</td>' +
               '<td>' + buktiHtml + '</td>' +
               '<td>' + esc(p.status) + (p.alasan_tolak ? '<div class="muted">' + esc(p.alasan_tolak) + '</div>' : '') + '</td>' +
@@ -1078,6 +1087,29 @@
     el.querySelectorAll('[data-pay-ok]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         postAdmin('proses_pembayaran', { id: Number(btn.getAttribute('data-pay-ok')), aksi: 'konfirmasi' });
+      });
+    });
+
+    el.querySelectorAll('[data-pay-fix]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = rows[Number(btn.getAttribute('data-pay-fix'))];
+        openEditor(
+          'Sesuaikan nominal ' + p.nama_pengirim,
+          '<form id="fix-form"><p>Diinput warga: <b>' + formatRupiah(p.nominal) + '</b></p>' +
+          '<label>Nominal yang benar-benar masuk (Rp)</label><input name="nominal" type="number" min="1" step="1" required>' +
+          '<label>Alasan</label><textarea name="catatan" rows="2" maxlength="255" required>Disesuaikan dengan mutasi rekening.</textarea>' +
+          '<button class="btn" type="submit">Terima dengan nominal ini</button></form>'
+        );
+        document.getElementById('fix-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var r = await postAdmin('proses_pembayaran', {
+            id: p.id,
+            aksi: 'sesuaikan',
+            nominal: Number(e.target.elements.nominal.value),
+            catatan: e.target.elements.catatan.value,
+          });
+          if (r && r.ok) window.closeEditor();
+        });
       });
     });
 
