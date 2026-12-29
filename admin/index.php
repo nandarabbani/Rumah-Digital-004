@@ -79,9 +79,9 @@ require_once dirname(__DIR__) . '/includes/functions.php';
           <label for="login-email">Email</label>
           <input id="login-email" type="email" name="email" autocomplete="username" placeholder="admin@kartar.local" required>
           <label for="login-password">Kata sandi</label>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required style="flex: 1;">
-            <button type="button" id="toggle-pass-btn" class="btn alt sm" style="white-space: nowrap; margin: 0; padding: 10px 12px;">Lihat</button>
+          <div class="pw-wrap">
+            <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+            <button type="button" id="toggle-pass-btn" class="btn alt sm mata" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button>
           </div>
           <button class="btn login-submit" id="login-submit-btn" type="submit">Login <span>→</span></button>
         </form>

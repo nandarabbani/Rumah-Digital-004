@@ -757,9 +757,32 @@
 
     // Render tombol menu sidebar
     var tabsEl = document.getElementById('tabs');
-    tabsEl.innerHTML = tabs.map(function (t) {
+    // Menu Ketua dikelompokkan dalam dropdown
+    var namaGrup = { finance: 'Keuangan', info: 'Informasi warga', akun: 'Pengaturan' };
+    var isiGrup = {};
+    var tombolTab = function (t) {
       return '<button type="button" class="tab ' + (state.activeTab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+    };
+    var lepas = '';
+    tabs.forEach(function (t) {
+      var grup = t.id === 'profil' ? 'akun' : t.group;
+      if (isKetua && namaGrup[grup]) {
+        (isiGrup[grup] = isiGrup[grup] || []).push(t);
+      } else {
+        lepas += tombolTab(t);
+      }
+    });
+    state.grupBuka = state.grupBuka || {};
+    tabsEl.innerHTML = lepas + Object.keys(isiGrup).map(function (g) {
+      var adaAktif = isiGrup[g].some(function (t) { return t.id === state.activeTab; });
+      return '<details class="tab-grup" data-grup="' + g + '"' + (adaAktif || state.grupBuka[g] ? ' open' : '') + '>' +
+        '<summary>' + namaGrup[g] + '</summary>' + isiGrup[g].map(tombolTab).join('') + '</details>';
     }).join('');
+    tabsEl.querySelectorAll('details[data-grup]').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        state.grupBuka[d.getAttribute('data-grup')] = d.open;
+      });
+    });
     tabsEl.querySelectorAll('[data-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var nextTab = btn.getAttribute('data-tab');
@@ -2149,14 +2172,13 @@
 
   document.getElementById('toggle-pass-btn')?.addEventListener('click', function () {
     var input = document.getElementById('login-password');
-    var btn = document.getElementById('toggle-pass-btn');
-    if (input.type === 'password') {
-      input.type = 'text';
-      btn.textContent = 'Sembunyikan';
-    } else {
-      input.type = 'password';
-      btn.textContent = 'Lihat';
-    }
+    if (!input) return;
+    var tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    var label = tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    this.setAttribute('aria-pressed', String(tampil));
+    this.setAttribute('aria-label', label);
+    this.title = label;
   });
 
   document.getElementById('go-login-btn')?.addEventListener('click', function () {
